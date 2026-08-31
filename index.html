@@ -7,76 +7,1242 @@
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
-    <title>CareerMatch | Resume Review</title>
+    <title>Nan Taiym | Software Engineer</title>
 
     <link rel="stylesheet"
           href="styles.css">
 </head>
 
+
 <body>
 
-    <!-- =========================================
-         NAVIGATION
-         ========================================= -->
+    <!-- Header -->
 
-    <header>
+    <header class="site-header">
 
-        <nav>
+        <div class="brand">
 
-            <a href="#top"
-               class="logo">
-                CareerMatch
-            </a>
+            <div class="brand-mark">
+                NT
+            </div>
 
-            <div class="nav-links">
+            <div>
 
-                <a href="#analyze">
-                    Analyze
-                </a>
+                <h1>
+                    Nan Taiym
+                </h1>
 
-                <a href="#applications">
-                    Applications
-                </a>
+                <span>
+                    Software Engineer
+                </span>
 
             </div>
 
+        </div>
+
+
+        <!-- Main navigation -->
+
+        <nav class="main-nav">
+
+            <a href="#home">
+                Home
+            </a>
+
+            <a href="#projects">
+                Projects
+            </a>
+
+            <a href="#skills">
+                Skills
+            </a>
+
+            <a href="#resume">
+                Resume
+            </a>
+
+            <a href="#contact">
+                Contact
+            </a>
+
         </nav>
+
+
+        <div class="header-right">
+
+            <span>
+                Chicago, IL
+            </span>
+
+            <a class="terminal-button"
+               href="#resume">
+                Career Terminal ↗
+            </a>
+
+        </div>
 
     </header>
 
 
-    <main id="top">
 
-        <!-- =========================================
-             HERO
-             ========================================= -->
+    <main class="page-shell"
+          id="home">
 
-        <section class="hero">
+        <section class="top-layout">
 
-            <div class="container">
 
-                <div class="hero-content">
+            <!-- Profile section -->
+
+            <aside class="profile-card">
+
+                <img class="profile-photo"
+                     src="assets/profile.jpg"
+                     alt="Nan Taiym">
+
+
+                <div class="profile-content">
 
                     <p class="eyebrow">
-                        RESUME + JOB ANALYZER
+                        Software Engineer
                     </p>
 
-                    <h1>
-                        See how well
-                        <em>your resume</em>
-                        matches.
-                    </h1>
+
+                    <h2>
+                        Nan Taiym
+                    </h2>
+
+
+                    <p class="profile-title">
+                        Software Engineer
+                    </p>
+
+
+                    <div class="accent-line"></div>
+
+
+                    <p class="profile-summary">
+                        I am a rising senior at Western Governors University
+                        pursuing a Bachelor's degree in Software Engineering.
+                        I am passionate about and driven by technology, and I
+                        am excited to continue growing as a software engineer.
+                        I have gained hands-on experience through my classwork,
+                        software engineering internships, and professional IT
+                        roles, where I have worked on multiple applications and
+                        projects, including full-stack development, databases,
+                        and cloud technologies.
+                    </p>
+
+
+                    <!-- Resume button -->
+
+                    <a class="resume-button"
+                       href="assets/NTaiym_Resume.pdf"
+                       target="_blank"
+                       rel="noopener noreferrer">
+
+                        <span>
+                            View Resume
+                        </span>
+
+                        <span>
+                            ↗
+                        </span>
+
+                    </a>
+
+
+                    <!-- Social links -->
+
+                    <div class="social-links">
+
+                        <a href="https://github.com/NTaiymCS"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           aria-label="GitHub">
+                            GH
+                        </a>
+
+
+                        <a href="https://www.linkedin.com/in/nantaiym/"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           aria-label="LinkedIn">
+                            in
+                        </a>
+
+
+                        <a href="mailto:ntaiymcs@gmail.com"
+                           aria-label="Email">
+                            @
+                        </a>
+
+
+                        <a href="https://github.com/NTaiymCS"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           aria-label="Code">
+                            &lt;/&gt;
+                        </a>
+
+                    </div>
+
+
+                    <!-- Areas of focus -->
+
+                    <div class="focus-list">
+
+                        <div class="focus-item">
+
+                            <span>
+                                ▣
+                            </span>
+
+                            IT Support &amp; Systems
+
+                        </div>
+
+
+                        <div class="focus-item">
+
+                            <span>
+                                &lt;/&gt;
+                            </span>
+
+                            Application Development
+
+                        </div>
+
+
+                        <div class="focus-item">
+
+                            <span>
+                                ☁
+                            </span>
+
+                            Cloud &amp; AWS
+
+                        </div>
+
+
+                        <div class="focus-item">
+
+                            <span>
+                                ▤
+                            </span>
+
+                            Data Management
+
+                        </div>
+
+
+                        <div class="focus-item">
+
+                            <span>
+                                ◇
+                            </span>
+
+                            Security &amp; Infrastructure
+
+                        </div>
+
+
+                        <div class="focus-item">
+
+                            <span>
+                                ♧
+                            </span>
+
+                            UI/UX
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </aside>
+
+
+
+            <!-- Center column -->
+
+            <section class="center-column">
+
+
+                <!-- Interactive portfolio map -->
+
+                <div class="map-card"
+                     id="mapCard">
+
+                    <div class="map-viewport"
+                         id="mapViewport">
+
+                        <img id="cityMap"
+                             src="assets/city-map.jpg"
+                             alt="Interactive technology city map"
+                             draggable="false">
+
+                    </div>
+
+
+                    <!-- Map instructions -->
+
+                    <div class="map-help">
+
+                        <span>
+                            ◉ Drag to explore
+                        </span>
+
+                        <span>
+                            •
+                        </span>
+
+                        <span>
+                            Scroll to zoom
+                        </span>
+
+                        <span>
+                            •
+                        </span>
+
+                        <span>
+                            Click a zone to learn more
+                        </span>
+
+                    </div>
+
+
+                    <!-- Map controls -->
+
+                    <div class="map-controls">
+
+                        <button type="button"
+                                id="zoomIn"
+                                aria-label="Zoom in">
+                            +
+                        </button>
+
+
+                        <button type="button"
+                                id="zoomOut"
+                                aria-label="Zoom out">
+                            −
+                        </button>
+
+
+                        <button type="button"
+                                id="resetMap"
+                                aria-label="Reset map">
+                            ◎
+                        </button>
+
+
+                        <span id="zoomValue">
+                            100%
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- Projects -->
+
+                <section class="projects-card"
+                         id="projects">
+
+                    <div class="section-heading compact-heading">
+
+                        <div>
+
+                            <p class="eyebrow">
+                                Projects / Experiences
+                            </p>
+
+
+                            <h2>
+                                Selected Projects
+                            </h2>
+
+                        </div>
+
+
+                        <a href="https://github.com/NTaiymCS"
+                           target="_blank"
+                           rel="noopener noreferrer">
+                            View GitHub →
+                        </a>
+
+                    </div>
+
+
+
+                    <div class="project-grid">
+
+
+                        <!-- 1. ResumeReview -->
+
+                        <article class="project-card">
+
+                            <div class="project-icon">
+                                ◈
+                            </div>
+
+
+                            <div>
+
+                                <h3>
+                                    ResumeReview
+                                </h3>
+
+
+                                <p>
+                                    JavaScript · HTML · CSS · Resume Analysis
+                                </p>
+
+
+                                <small>
+                                    Resume and job analyzer that allows users
+                                    to upload a DOCX resume, compare it with a
+                                    job description, identify direct matches
+                                    and missing requirements, and track job
+                                    applications with follow-up reminders.
+                                </small>
+
+
+                                <span class="project-tag">
+                                    Personal Project
+                                </span>
+
+
+                                <div class="project-actions">
+
+                                    <a class="project-link"
+                                       href="https://ntaiymcs.github.io/ResumeReview/"
+                                       target="_blank"
+                                       rel="noopener noreferrer">
+                                        View Live Project →
+                                    </a>
+
+
+                                    <a class="project-link"
+                                       href="https://github.com/NTaiymCS/ResumeReview"
+                                       target="_blank"
+                                       rel="noopener noreferrer">
+                                        View Code →
+                                    </a>
+
+                                </div>
+
+                            </div>
+
+                        </article>
+
+
+
+                        <!-- 2. Interactive World Map -->
+
+                        <article class="project-card">
+
+                            <div class="project-icon">
+                                ◉
+                            </div>
+
+
+                            <div>
+
+                                <h3>
+                                    Interactive World Map
+                                </h3>
+
+
+                                <p>
+                                    Angular · TypeScript · REST API · SVG
+                                </p>
+
+
+                                <small>
+                                    Interactive world map application that
+                                    consumes World Bank API data and allows
+                                    users to select countries to retrieve
+                                    geographic and economic information.
+                                </small>
+
+
+                                <span class="project-tag">
+                                    WGU · D280
+                                </span>
+
+
+                                <div class="project-actions">
+
+                                    <a class="project-link"
+                                       href="https://ntaiymcs.github.io/D280-World-Map/"
+                                       target="_blank"
+                                       rel="noopener noreferrer">
+                                        View Live Project →
+                                    </a>
+
+
+                                    <a class="project-link"
+                                       href="https://github.com/NTaiymCS/D280-World-Map"
+                                       target="_blank"
+                                       rel="noopener noreferrer">
+                                        View Code →
+                                    </a>
+
+                                </div>
+
+                            </div>
+
+                        </article>
+
+
+
+                        <!-- 3. Taniti Travel Website -->
+
+                        <article class="project-card">
+
+                            <div class="project-icon">
+                                ◇
+                            </div>
+
+
+                            <div>
+
+                                <h3>
+                                    Taniti Travel Website
+                                </h3>
+
+
+                                <p>
+                                    HTML · CSS · UX Design
+                                </p>
+
+
+                                <small>
+                                    Travel website designed for the Taniti
+                                    tourism scenario, focused on usability,
+                                    accessibility, navigation, responsive
+                                    design, and creating an intuitive
+                                    experience for visitors.
+                                </small>
+
+
+                                <span class="project-tag">
+                                    WGU · D479
+                                </span>
+
+
+                                <div class="project-actions">
+
+                                    <a class="project-link"
+                                       href="https://d479-9521cd.gitlab.io/"
+                                       target="_blank"
+                                       rel="noopener noreferrer">
+                                        View Live Project →
+                                    </a>
+
+                                </div>
+
+                            </div>
+
+                        </article>
+
+
+
+                        <!-- 4. Pet Website -->
+
+                        <article class="project-card">
+
+                            <div class="project-icon">
+                                ♧
+                            </div>
+
+
+                            <div>
+
+                                <h3>
+                                    Pet Website
+                                </h3>
+
+
+                                <p>
+                                    HTML · CSS · Web Development
+                                </p>
+
+
+                                <small>
+                                    Multi-page website created as a web
+                                    development project with separate pages
+                                    for pets, services, consultation, and
+                                    additional information.
+                                </small>
+
+
+                                <span class="project-tag">
+                                    WGU · D279
+                                </span>
+
+
+                                <div class="project-actions">
+
+                                    <a class="project-link"
+                                       href="https://ntaiymcs.github.io/d279-Pet-Website/"
+                                       target="_blank"
+                                       rel="noopener noreferrer">
+                                        View Live Project →
+                                    </a>
+
+                                </div>
+
+                            </div>
+
+                        </article>
+
+
+
+                        <!-- 5. Personality Test -->
+
+                        <article class="project-card">
+
+                            <div class="project-icon">
+                                ◎
+                            </div>
+
+
+                            <div>
+
+                                <h3>
+                                    Personality Test
+                                </h3>
+
+
+                                <p>
+                                    C++ · Programming Logic · User Input
+                                </p>
+
+
+                                <small>
+                                    Interactive C++ application that processes
+                                    user responses and compares the results
+                                    to determine a matching character.
+                                </small>
+
+
+                                <span class="project-tag">
+                                    C++
+                                </span>
+
+
+                                <div class="project-actions">
+
+                                    <a class="project-link"
+                                       href="https://github.com/NTaiymCS/Personality-Test"
+                                       target="_blank"
+                                       rel="noopener noreferrer">
+                                        View Code →
+                                    </a>
+
+                                </div>
+
+                            </div>
+
+                        </article>
+
+
+
+                        <!-- 6. Stack Symbols -->
+
+                        <article class="project-card">
+
+                            <div class="project-icon">
+                                ⌘
+                            </div>
+
+
+                            <div>
+
+                                <h3>
+                                    Stack Symbols
+                                </h3>
+
+
+                                <p>
+                                    C · Data Structures · Stack
+                                </p>
+
+
+                                <small>
+                                    Data-structure project that uses a stack
+                                    to process symbols and identify matching
+                                    symbols and errors.
+                                </small>
+
+
+                                <span class="project-tag">
+                                    Data Structures
+                                </span>
+
+
+                                <div class="project-actions">
+
+                                    <a class="project-link"
+                                       href="https://github.com/NTaiymCS/StackSymbols"
+                                       target="_blank"
+                                       rel="noopener noreferrer">
+                                        View Code →
+                                    </a>
+
+                                </div>
+
+                            </div>
+
+                        </article>
+
+
+                    </div>
+
+                </section>
+
+            </section>
+
+
+
+            <!-- Right column -->
+
+            <aside class="right-column">
+
+
+                <!-- Technical snapshot -->
+
+                <section class="info-card technical-card">
+
+                    <div class="section-heading">
+
+                        <p class="eyebrow">
+                            Technical Snapshot
+                        </p>
+
+                    </div>
+
+
+                    <div class="skill-row">
+
+                        <span>
+                            Programming
+                        </span>
+
+                        <strong>
+                            C · C++ · Java · Python
+                        </strong>
+
+                    </div>
+
+
+                    <div class="skill-row">
+
+                        <span>
+                            Web
+                        </span>
+
+                        <strong>
+                            HTML · CSS · JavaScript · Angular
+                        </strong>
+
+                    </div>
+
+
+                    <div class="skill-row">
+
+                        <span>
+                            Tools
+                        </span>
+
+                        <strong>
+                            Git · Jira · ServiceNow · Docker
+                        </strong>
+
+                    </div>
+
+
+                    <div class="skill-row">
+
+                        <span>
+                            Data
+                        </span>
+
+                        <strong>
+                            MySQL · PostgreSQL · Power BI
+                        </strong>
+
+                    </div>
+
+
+                    <div class="skill-row">
+
+                        <span>
+                            Cloud
+                        </span>
+
+                        <strong>
+                            AWS · S3 · DynamoDB · Lambda
+                        </strong>
+
+                    </div>
+
+
+                    <div class="skill-row">
+
+                        <span>
+                            APIs
+                        </span>
+
+                        <strong>
+                            REST · API Gateway
+                        </strong>
+
+                    </div>
+
+
+                    <p class="terminal-line">
+                        &gt; building impactful solutions...
+                    </p>
+
+                </section>
+
+
+
+                <!-- Engineering focus -->
+
+                <section class="info-card focus-card">
+
+                    <div class="section-heading">
+
+                        <p class="eyebrow">
+                            Engineering Focus
+                        </p>
+
+                    </div>
+
+
+                    <div class="progress-item">
+
+                        <div>
+
+                            <span>
+                                Software Engineering
+                            </span>
+
+                            <b>
+                                100%
+                            </b>
+
+                        </div>
+
+
+                        <div class="progress">
+
+                            <i style="width:100%"></i>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="progress-item">
+
+                        <div>
+
+                            <span>
+                                Application Development
+                            </span>
+
+                            <b>
+                                100%
+                            </b>
+
+                        </div>
+
+
+                        <div class="progress">
+
+                            <i style="width:100%"></i>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="progress-item">
+
+                        <div>
+
+                            <span>
+                                Dedication
+                            </span>
+
+                            <b>
+                                100%
+                            </b>
+
+                        </div>
+
+
+                        <div class="progress">
+
+                            <i style="width:100%"></i>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="progress-item">
+
+                        <div>
+
+                            <span>
+                                Persistence
+                            </span>
+
+                            <b>
+                                100%
+                            </b>
+
+                        </div>
+
+
+                        <div class="progress">
+
+                            <i style="width:100%"></i>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="progress-item">
+
+                        <div>
+
+                            <span>
+                                Adaptable
+                            </span>
+
+                            <b>
+                                100%
+                            </b>
+
+                        </div>
+
+
+                        <div class="progress">
+
+                            <i style="width:100%"></i>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="progress-item">
+
+                        <div>
+
+                            <span>
+                                Collaborative
+                            </span>
+
+                            <b>
+                                100%
+                            </b>
+
+                        </div>
+
+
+                        <div class="progress">
+
+                            <i style="width:100%"></i>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="progress-item">
+
+                        <div>
+
+                            <span>
+                                Innovative
+                            </span>
+
+                            <b>
+                                100%
+                            </b>
+
+                        </div>
+
+
+                        <div class="progress">
+
+                            <i style="width:100%"></i>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+
+                <!-- Quote -->
+
+                <section class="quote-card">
+
+                    <span class="quote-mark">
+                        “
+                    </span>
+
 
                     <p>
-                        Upload your resume, paste a job
-                        description, and see what matches,
-                        what's missing, and what you could
-                        improve.
+                        Real riches come from living by the noble virtues of
+                        productivity, self-discipline, courage, honesty,
+                        empathy and integrity
                     </p>
 
-                    <a href="#analyze"
-                       class="hero-button">
-                        Analyze a Job
+
+                    <small>
+                        — Robin Sharma, 5am Club
+                    </small>
+
+                </section>
+
+            </aside>
+
+        </section>
+
+
+
+        <!-- Technical skills section -->
+
+        <section class="lower-section skills-section"
+                 id="skills">
+
+            <div class="section-heading">
+
+                <div>
+
+                    <p class="eyebrow">
+                        Technical Skills
+                    </p>
+
+
+                    <h2>
+                        Software Engineering Skills
+                    </h2>
+
+                </div>
+
+            </div>
+
+
+            <div class="skills-grid">
+
+
+                <article class="skill-box">
+
+                    <span>
+                        Programming
+                    </span>
+
+
+                    <h3>
+                        C · C++ · Java · Python
+                    </h3>
+
+
+                    <p>
+                        Programming, object-oriented development,
+                        algorithms, and data structures.
+                    </p>
+
+                </article>
+
+
+
+                <article class="skill-box">
+
+                    <span>
+                        Web Development
+                    </span>
+
+
+                    <h3>
+                        HTML · CSS · JavaScript · Angular
+                    </h3>
+
+
+                    <p>
+                        Front-end development, interfaces, APIs,
+                        and web applications.
+                    </p>
+
+                </article>
+
+
+
+                <article class="skill-box">
+
+                    <span>
+                        Databases
+                    </span>
+
+
+                    <h3>
+                        SQL · MySQL · PostgreSQL
+                    </h3>
+
+
+                    <p>
+                        Database design, SQL queries, functions,
+                        triggers, and data management.
+                    </p>
+
+                </article>
+
+
+
+                <article class="skill-box">
+
+                    <span>
+                        Cloud
+                    </span>
+
+
+                    <h3>
+                        AWS · S3 · DynamoDB · Lambda
+                    </h3>
+
+
+                    <p>
+                        Cloud services, web applications,
+                        APIs, and infrastructure concepts.
+                    </p>
+
+                </article>
+
+
+
+                <article class="skill-box">
+
+                    <span>
+                        Tools
+                    </span>
+
+
+                    <h3>
+                        Git · Docker · Jira · ServiceNow
+                    </h3>
+
+
+                    <p>
+                        Version control, containers, issue tracking,
+                        and IT service management.
+                    </p>
+
+                </article>
+
+
+
+                <article class="skill-box">
+
+                    <span>
+                        Data
+                    </span>
+
+
+                    <h3>
+                        Power BI · Data Applications
+                    </h3>
+
+
+                    <p>
+                        Data visualization, reporting, analytics,
+                        and application development.
+                    </p>
+
+                </article>
+
+
+            </div>
+
+        </section>
+
+
+
+        <!-- Resume section -->
+
+        <section class="lower-section resume-section"
+                 id="resume">
+
+            <div class="section-heading">
+
+                <div>
+
+                    <p class="eyebrow">
+                        Career Terminal
+                    </p>
+
+
+                    <h2>
+                        Resume
+                    </h2>
+
+                </div>
+
+            </div>
+
+
+            <div class="resume-panel">
+
+                <div>
+
+                    <p class="resume-label">
+                        Software Engineer
+                    </p>
+
+
+                    <h3>
+                        Nan Taiym
+                    </h3>
+
+
+                    <p>
+                        View my one-page resume for education,
+                        technical skills, projects, and professional
+                        experience.
+                    </p>
+
+                </div>
+
+
+                <div class="resume-actions">
+
+                    <a class="primary-button"
+                       href="assets/NTaiym_Resume.pdf"
+                       target="_blank"
+                       rel="noopener noreferrer">
+                        View Resume PDF ↗
+                    </a>
+
+
+                    <a class="secondary-button"
+                       href="assets/NTaiym_Resume.pdf"
+                       download>
+                        Download PDF
                     </a>
 
                 </div>
@@ -86,637 +1252,33 @@
         </section>
 
 
-        <!-- =========================================
-             ANALYZE
-             ========================================= -->
 
-        <section id="analyze"
-                 class="analyze-section">
+        <!-- Footer -->
 
-            <div class="container">
+        <footer class="site-footer"
+                id="contact">
 
-                <div class="section-heading">
+            <span>
+                ● System Online
+            </span>
 
-                    <p class="card-label">
-                        01 — ANALYZE
-                    </p>
 
-                    <h2>
-                        Compare your resume
-                        with a job posting.
-                    </h2>
+            <span>
+                Nan Taiym · Software Engineer Portfolio
+            </span>
 
-                    <p>
-                        Upload your resume and paste
-                        the job description below.
-                    </p>
 
-                </div>
+            <span>
+                Chicago, IL
+            </span>
 
-
-                <div class="analyze-grid">
-
-                    <!-- =================================
-                         RESUME
-                         ================================= -->
-
-                    <div class="content-card">
-
-                        <div class="section-number">
-                            01
-                        </div>
-
-                        <h2>
-                            Your Resume
-                        </h2>
-
-                        <p>
-                            Upload your Microsoft Word resume.
-                        </p>
-
-
-                        <div class="upload-box">
-
-                            <div class="upload-icon">
-                                ↑
-                            </div>
-
-
-                            <label for="resume-upload">
-                                Choose your resume
-                            </label>
-
-
-                            <input type="file"
-                                   id="resume-upload"
-                                   accept=".docx">
-
-
-                            <p class="upload-help">
-                                DOCX files only
-                            </p>
-
-
-                            <div id="resume-status">
-                                No resume selected.
-                            </div>
-
-                        </div>
-
-                    </div>
-
-
-                    <!-- =================================
-                         JOB DESCRIPTION
-                         ================================= -->
-
-                    <div class="content-card">
-
-                        <div class="section-number">
-                            02
-                        </div>
-
-                        <h2>
-                            Job Description
-                        </h2>
-
-                        <p>
-                            Paste the job posting here.
-                        </p>
-
-
-                        <div class="job-description-box">
-
-                            <textarea id="job-description"
-                                      placeholder="Paste the complete job posting here..."
-                                      spellcheck="true"></textarea>
-
-
-                            <div id="character-count"
-                                 class="character-count">
-                                0
-                            </div>
-
-                        </div>
-
-
-                        <button type="button"
-                                id="analyze-button"
-                                class="analyze-button">
-                            Analyze Match
-                        </button>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </section>
-
-
-        <!-- =========================================
-             RESULTS
-             ========================================= -->
-
-        <section id="results"
-                 class="results-section">
-
-            <div class="container">
-
-                <div class="section-heading results-header">
-
-                    <p class="card-label">
-                        02 — RESULTS
-                    </p>
-
-                    <h2>
-                        Here's how your resume compares.
-                    </h2>
-
-                    <p>
-                        The results are based on the
-                        requirements found in the job posting.
-                    </p>
-
-                </div>
-
-
-                <!-- SCORE -->
-
-                <div class="score-card">
-
-                    <div>
-
-                        <p class="score-label">
-                            OVERALL MATCH
-                        </p>
-
-                        <h2 id="match-score">
-                            —
-                        </h2>
-
-                    </div>
-
-
-                    <div id="match-message">
-
-                        <strong>
-                            Analyze a job to see your match.
-                        </strong>
-
-                        <p>
-                            Upload your resume and paste
-                            a job posting to get started.
-                        </p>
-
-                    </div>
-
-                </div>
-
-
-                <!-- QUICK VIEW -->
-
-                <div class="quick-view">
-
-                    <div class="quick-card">
-
-                        <h3>
-                            Direct Matches
-                        </h3>
-
-                        <ul id="matching-skills">
-
-                            <li>
-                                No direct matches found.
-                            </li>
-
-                        </ul>
-
-                    </div>
-
-
-                    <div class="quick-card">
-
-                        <h3>
-                            Not Demonstrated
-                        </h3>
-
-                        <ul id="missing-skills">
-
-                            <li>
-                                No major skill gaps found.
-                            </li>
-
-                        </ul>
-
-                    </div>
-
-                </div>
-
-
-                <!-- JOB REQUIREMENTS -->
-
-                <div class="section-heading">
-                    <p class="card-label">
-                        JOB REQUIREMENTS
-                    </p>
-
-                    <h2>
-                        What the job is looking for.
-                    </h2>
-                </div>
-
-
-                <div class="requirements-grid">
-
-                    <div class="requirements-card">
-
-                        <h3>
-                            Required
-                        </h3>
-
-                        <p>
-                            Important
-                        </p>
-
-                        <ul id="required-skills">
-
-                            <li>
-                                No requirements identified.
-                            </li>
-
-                        </ul>
-
-                    </div>
-
-
-                    <div class="requirements-card">
-
-                        <h3>
-                            Preferred
-                        </h3>
-
-                        <p>
-                            Additional
-                        </p>
-
-                        <ul id="preferred-skills">
-
-                            <li>
-                                No requirements identified.
-                            </li>
-
-                        </ul>
-
-                    </div>
-
-                </div>
-
-
-                <!-- MATCH DETAILS -->
-
-                <div id="v3-breakdown"
-                     class="section">
-
-                    <div class="section-heading">
-
-                        <p class="card-label">
-                            MATCH DETAILS
-                        </p>
-
-                        <h2>
-                            Why things matched.
-                        </h2>
-
-                        <p>
-                            Each requirement is compared
-                            with information found in your resume.
-                        </p>
-
-                    </div>
-
-                </div>
-
-
-                <!-- IMPROVEMENTS -->
-
-                <div class="improvements-card">
-
-                    <div class="section-heading small-heading">
-
-                        <p class="card-label">
-                            03 — IMPROVEMENTS
-                        </p>
-
-                        <h2>
-                            Things you could improve.
-                        </h2>
-
-                    </div>
-
-
-                    <ul id="recommendations">
-
-                        <li>
-                            Upload your resume and analyze
-                            a job posting to see recommendations.
-                        </li>
-
-                    </ul>
-
-                </div>
-
-
-                <!-- RESUME CHECK -->
-
-                <div id="screening-placeholder">
-
-                    <div class="content-card screening-card">
-
-                        <div class="section-heading small-heading">
-
-                            <p class="card-label">
-                                RESUME CHECK
-                            </p>
-
-                            <h2>
-                                Is your resume easy to read?
-                            </h2>
-
-                            <p>
-                                This checks some common resume
-                                structure and formatting issues.
-                            </p>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </section>
-
-
-        <!-- =========================================
-             APPLICATIONS
-             ========================================= -->
-
-        <section id="applications"
-                 class="application-section">
-
-            <div class="container">
-
-                <div class="section-heading">
-
-                    <p class="card-label">
-                        NEXT STEP
-                    </p>
-
-                    <h2>
-                        Did you apply?
-                    </h2>
-
-                    <p>
-                        Save the job and pick a follow-up date.
-                    </p>
-
-                </div>
-
-
-                <div class="application-choice">
-
-                    <button type="button"
-                            id="apply-yes">
-                        Yes, I applied
-                    </button>
-
-
-                    <button type="button"
-                            id="apply-no">
-                        Not yet
-                    </button>
-
-                </div>
-
-
-                <!-- APPLICATION FORM -->
-
-                <div id="application-form-container"
-                     class="hidden">
-
-                    <form id="application-form">
-
-                        <div>
-
-                            <label for="user-email">
-                                Email
-                            </label>
-
-                            <input type="email"
-                                   id="user-email"
-                                   placeholder="you@example.com"
-                                   required>
-
-                        </div>
-
-
-                        <div>
-
-                            <label for="company-name">
-                                Company
-                            </label>
-
-                            <input type="text"
-                                   id="company-name"
-                                   placeholder="Company name"
-                                   required>
-
-                        </div>
-
-
-                        <div>
-
-                            <label for="position-name">
-                                Position
-                            </label>
-
-                            <input type="text"
-                                   id="position-name"
-                                   placeholder="Software Engineer"
-                                   required>
-
-                        </div>
-
-
-                        <div>
-
-                            <label for="date-applied">
-                                Date Applied
-                            </label>
-
-                            <input type="date"
-                                   id="date-applied"
-                                   required>
-
-                        </div>
-
-
-                        <div>
-
-                            <label>
-                                Follow up
-                            </label>
-
-
-                            <div class="follow-up-options">
-
-                                <label>
-
-                                    <input type="radio"
-                                           name="follow-up"
-                                           value="3">
-
-                                    3 days
-
-                                </label>
-
-
-                                <label>
-
-                                    <input type="radio"
-                                           name="follow-up"
-                                           value="7"
-                                           checked>
-
-                                    7 days
-
-                                </label>
-
-
-                                <label>
-
-                                    <input type="radio"
-                                           name="follow-up"
-                                           value="14">
-
-                                    14 days
-
-                                </label>
-
-                            </div>
-
-                        </div>
-
-
-                        <button type="submit">
-                            Save Application
-                        </button>
-
-                    </form>
-
-
-                    <div id="follow-up-confirmation"
-                         class="hidden"></div>
-
-                </div>
-
-
-                <!-- APPLICATION LIST -->
-
-                <div class="section-heading">
-
-                    <p class="card-label">
-                        04 — APPLICATIONS
-                    </p>
-
-                    <h2>
-                        Applications you've saved.
-                    </h2>
-
-                    <p>
-                        Your saved applications stay in
-                        this browser.
-                    </p>
-
-                </div>
-
-
-                <div id="application-list">
-
-                    <div class="empty-state">
-
-                        <div class="empty-state-icon">
-                            +
-                        </div>
-
-                        <h3>
-                            No applications yet.
-                        </h3>
-
-                        <p>
-                            Applications you save will show
-                            up here.
-                        </p>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </section>
+        </footer>
 
     </main>
 
 
-    <!-- =========================================
-         FOOTER
-         ========================================= -->
 
-    <footer>
-
-        <div class="container">
-
-            <h2>
-                CAREERMATCH
-            </h2>
-
-            <p>
-                Make your resume easier to understand.
-            </p>
-
-            <p>
-                Compare your experience with a job posting
-                before you apply and see where your resume
-                could use some work.
-            </p>
-
-
-            <div class="footer-bottom">
-
-                © 2026 CareerMatch
-
-            </div>
-
-        </div>
-
-    </footer>
-
-
-    <!-- =========================================
-         MAMMOTH
-         Used to read DOCX files
-         ========================================= -->
-
-    <script src="https://unpkg.com/mammoth@1.8.0/mammoth.browser.min.js"></script>
-
-
-    <!-- =========================================
-         CAREERMATCH JAVASCRIPT
-         ========================================= -->
+    <!-- Main JavaScript -->
 
     <script src="script.js"></script>
 
