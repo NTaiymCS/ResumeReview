@@ -477,8 +477,6 @@ function loadSavedResume() {
 
         showSavedResume();
 
-        console.log("Saved resume loaded.");
-        console.log("Resume data:", resumeData);
     }
     catch (error) {
         console.error(
@@ -538,7 +536,7 @@ function deleteResume() {
 
     resumeText = "";
     resumeData = null;
-    currentAnalysis = [];
+    clearAnalysis();
 
     if (resumeUpload) {
         resumeUpload.value = "";
@@ -613,10 +611,6 @@ if (resumeUpload) {
                 const extractedText =
                     cleanText(result.value);
 
-                console.log(
-                    "Extracted resume text:",
-                    extractedText
-                );
 
                 if (!extractedText) {
                     throw new Error(
@@ -635,38 +629,10 @@ if (resumeUpload) {
                 resumeData.fileName =
                     file.name;
 
+                clearAnalysis();
                 saveResume();
 
                 showSavedResume();
-
-                console.log(
-                    "Resume parsed successfully."
-                );
-
-                console.log(
-                    "Education:",
-                    resumeData.education
-                );
-
-                console.log(
-                    "Coursework:",
-                    resumeData.coursework
-                );
-
-                console.log(
-                    "Skills:",
-                    resumeData.skills
-                );
-
-                console.log(
-                    "Experience:",
-                    resumeData.experience
-                );
-
-                console.log(
-                    "Projects:",
-                    resumeData.projects
-                );
 
             }
             catch (error) {
@@ -691,2291 +657,240 @@ if (resumeUpload) {
 }
 
 // ======================================================
-// JOB POSTING SECTIONS
-// ======================================================
+// Parse the posting first so resume content cannot change the denominator.
+const terms = [
+    "C++", "C#", "Java", "Python", "JavaScript|JS", "TypeScript|TS", "Rust", "Go|Golang",
+    "C", "Ruby", "PHP", "Kotlin", "Swift", "Scala", "R", "HTML|HTML5", "CSS|CSS3",
+    "SQL|structured query language|T-SQL", "PostgreSQL|Postgres", "MySQL", "NoSQL", "MongoDB",
+    "React|React.js|ReactJS", "Angular", "Vue|Vue.js", "Node.js|NodeJS", "Spring Boot", ".NET",
+    "Git", "GitHub", "Docker", "Kubernetes|K8s", "Linux", "AWS|Amazon Web Services",
+    "Azure", "GCP|Google Cloud Platform", "CI/CD|continuous integration and continuous delivery",
+    "APIs|API|REST APIs|REST API|RESTful APIs", "REST|RESTful", "GraphQL",
+    "OOP|object oriented programming|object oriented design", "Data structures|data structure",
+    "Algorithms|algorithm|algorithm development", "SDLC|software development life cycle|software development lifecycle",
+    "Version control|source control", "Cloud computing|cloud services|cloud platforms",
+    "Databases|database|database management", "Unit testing|unit tests", "Agile", "Scrum",
+    "Machine learning|ML", "Artificial intelligence|AI", "LLMs|LLM|large language models",
+    "Excel|Microsoft Excel", "Tableau", "Power BI|PowerBI", "Pandas", "Spark", "Snowflake",
+    "Data analysis|data analytics", "Financial modeling", "Financial reporting", "Accounting",
+    "Salesforce", "CRM|customer relationship management", "Jira", "ServiceNow", "Dentrix",
+    "Customer service|customer support", "Project management", "Onboarding", "Training",
+    "Troubleshooting|troubleshoot|troubleshot", "Problem solving", "Communication|communication skills",
+    "Leadership", "Collaboration|collaborate|collaborated", "Internship|internships|intern",
+    "Project experience|technical projects|projects", "Software development|software engineering"
+].map(group => group.split("|"));
 
-function normalizeHeading(line) {
-    return cleanText(line)
-        .toLowerCase()
-        .replace(/[:\-–—]+$/, "")
-        .trim();
+const relatedTerms = {
+    SQL: ["PostgreSQL", "Postgres", "MySQL", "SQLite"],
+    Databases: ["SQL", "MySQL", "Postgres", "PostgreSQL", "MongoDB", "SQLite"],
+    "Version control": ["Git", "GitHub", "GitLab"],
+    "Cloud computing": ["AWS", "Azure", "GCP"],
+    "Problem solving": ["debugged", "troubleshot", "resolved"],
+    Communication: ["presented", "trained", "documented"],
+    Leadership: ["managed", "led", "supervised"],
+    Training: ["trained", "taught", "coached"],
+    "Project experience": ["built", "implemented", "developed"]
+};
+
+function phrase(value) {
+    const body = value.replace(/[.*+?^$()|[\]\\]/g, "\\$&").replace(/[ -]+/g, "[\\s-]+");
+    // Keep Java distinct from JavaScript, C from C++ and SQL from NoSQL.
+    return new RegExp("(?<![\\w+#])" + body + "(?![\\w+#])", /^(C|R|Go)$/.test(value) ? "g" : "gi");
 }
 
-function getJobSection(line) {
-    const value =
-        normalizeHeading(line);
-
-    if (
-        value === "basic qualifications" ||
-        value === "basic qualification" ||
-        value === "required qualifications" ||
-        value === "required qualification" ||
-        value === "minimum qualifications" ||
-        value === "minimum qualification" ||
-        value === "requirements" ||
-        value === "required skills"
-    ) {
-        return "required";
-    }
-
-    if (
-        value === "preferred qualifications" ||
-        value === "preferred qualification" ||
-        value === "preferred skills" ||
-        value === "desired qualifications" ||
-        value === "desired qualification" ||
-        value === "nice to have" ||
-        value === "preferred"
-    ) {
-        return "preferred";
-    }
-
-    if (
-        value === "key job responsibilities" ||
-        value === "key responsibilities" ||
-        value === "job responsibilities" ||
-        value === "responsibilities" ||
-        value === "what you'll do" ||
-        value === "what you will do"
-    ) {
-        return "responsibilities";
-    }
-
-    return null;
-}
-
-function parseJobSections(text) {
-    const lines =
-        cleanText(text)
-            .split("\n")
-            .map(function (line) {
-                return cleanLine(line);
-            })
-            .filter(function (line) {
-                return line.length > 0;
-            });
-
-    const sections = {
-        required: [],
-        preferred: [],
-        responsibilities: [],
-        general: []
-    };
-
-    let currentSection = "general";
-
-    lines.forEach(function (line) {
-
-        const section =
-            getJobSection(line);
-
-        if (section) {
-            currentSection = section;
-            return;
-        }
-
-        sections[currentSection].push({
-            text: removeBullet(line),
-            bullet: isBullet(line)
-        });
-    });
-
-    return sections;
-}
-
-// ======================================================
-// JOB REQUIREMENT FILTER
-// ======================================================
-
-function isUsefulRequirement(text) {
-    const value =
-        normalizeText(text);
-
-    if (value.length < 8) {
-        return false;
-    }
-
-    const ignored = [
-        /^amazon is an equal opportunity/,
-        /^we are an equal opportunity/,
-        /^we do not discriminate/,
-        /^locations are subject to change/,
-        /^applications are reviewed/,
-        /^for an update/,
-        /^during your application/,
-        /^while team placement/,
-        /^at amazon we/,
-        /^we seek individuals/,
-        /^we're looking/,
-        /^we are looking/,
-        /^do you want/,
-        /^do you enjoy/,
-        /^do you like/,
-        /^our culture/,
-        /^our mission/,
-        /^our company/,
-        /^join us/
-    ];
-
-    return !ignored.some(
-        function (pattern) {
-            return pattern.test(value);
-        }
-    );
-}
-
-// ======================================================
-// ATOMIC REQUIREMENTS
-// ======================================================
-//
-// This is the biggest update.
-//
-// Instead of comparing a whole paragraph like:
-//
-// "Experience with one or more of the following:
-// AI tools, AWS, SQL and NoSQL, Git..."
-//
-// the analyzer turns the requirement into
-// smaller concepts and checks each one separately.
-
-function createAtomicRequirement(
-    text,
-    priority,
-    category
-) {
-    return {
-        text: cleanText(text),
-        priority: priority,
-        category: category || "skill"
-    };
-}
-
-
-// ======================================================
-// FIND SPECIAL REQUIREMENT TYPES
-// ======================================================
-
-function getAtomicRequirements(
-    text,
-    priority
-) {
-
-    const cleaned =
-        cleanText(text);
-
-    const lower =
-        normalizeText(cleaned);
-
-    const requirements = [];
-
-
-    // ------------------------------------------
-    // Programming languages
-    // ------------------------------------------
-
-    const languageMatch =
-        cleaned.match(
-            /(?:programming language|general-purpose programming language)[^:]*?(?:such as|including)\s+(.+)/i
-        );
-
-
-    if (languageMatch) {
-
-        let languages =
-            languageMatch[1]
-                .replace(
-                    /[.!?]+$/,
-                    ""
-                )
-                .replace(
-                    /\s+or\s+/gi,
-                    ","
-                )
-                .replace(
-                    /\s+and\/or\s+/gi,
-                    ","
-                )
-                .split(",");
-
-
-        languages.forEach(
-            function (language) {
-
-                const value =
-                    language.trim();
-
-
-                if (
-                    value.length > 1 &&
-                    value.length < 50
-                ) {
-
-                    requirements.push(
-                        createAtomicRequirement(
-                            value,
-                            priority,
-                            "programming"
-                        )
-                    );
-
-                }
-
+function findTerms(line) {
+    const hits = [];
+    for (const aliases of terms) {
+        for (const name of aliases) {
+            for (const m of line.matchAll(phrase(name))) {
+                hits.push({start:m.index, end:m.index + m[0].length, aliases});
             }
-        );
-
-
-        if (requirements.length) {
-            return requirements;
         }
     }
-
-
-    // ------------------------------------------
-    // Data structures / algorithms / OOP
-    // ------------------------------------------
-
-    if (
-        /data structure/i.test(cleaned) ||
-        /algorithm/i.test(cleaned) ||
-        /object.?oriented/i.test(cleaned)
-    ) {
-
-        if (
-            /data structure/i.test(cleaned)
-        ) {
-
-            requirements.push(
-                createAtomicRequirement(
-                    "data structures",
-                    priority,
-                    "data-structures"
-                )
-            );
-
-        }
-
-
-        if (
-            /algorithm/i.test(cleaned)
-        ) {
-
-            requirements.push(
-                createAtomicRequirement(
-                    "algorithm development",
-                    priority,
-                    "algorithms"
-                )
-            );
-
-        }
-
-
-        if (
-            /object.?oriented/i.test(cleaned)
-        ) {
-
-            requirements.push(
-                createAtomicRequirement(
-                    "object-oriented programming",
-                    priority,
-                    "oop"
-                )
-            );
-
-        }
-
-
-        if (requirements.length) {
-            return requirements;
-        }
+    hits.sort((a,b) => a.start - b.start || b.end - a.end);
+    const selected = [];
+    for (const hit of hits) {
+        if (hit.start >= (selected.at(-1)?.end ?? 0)) selected.push(hit);
     }
-
-
-    // ------------------------------------------
-    // Database systems
-    // ------------------------------------------
-
-    if (
-        /\bsql\b/i.test(cleaned) ||
-        /\bnosql\b/i.test(cleaned)
-    ) {
-
-        if (
-            /\bsql\b/i.test(cleaned)
-        ) {
-
-            requirements.push(
-                createAtomicRequirement(
-                    "SQL",
-                    priority,
-                    "database"
-                )
-            );
-
-        }
-
-
-        if (
-            /\bnosql\b/i.test(cleaned)
-        ) {
-
-            requirements.push(
-                createAtomicRequirement(
-                    "NoSQL",
-                    priority,
-                    "database"
-                )
-            );
-
-        }
-
-
-        // If the sentence also has other
-        // separate skills, pull those out.
-
-        if (
-            /\bAWS\b/i.test(cleaned)
-        ) {
-
-            requirements.push(
-                createAtomicRequirement(
-                    "AWS",
-                    priority,
-                    "cloud"
-                )
-            );
-
-        }
-
-
-        if (
-            /version control/i.test(cleaned)
-        ) {
-
-            requirements.push(
-                createAtomicRequirement(
-                    "version control",
-                    priority,
-                    "version-control"
-                )
-            );
-
-        }
-
-
-        if (
-            /open.?source/i.test(cleaned)
-        ) {
-
-            requirements.push(
-                createAtomicRequirement(
-                    "open-source development",
-                    priority,
-                    "open-source"
-                )
-            );
-
-        }
-
-
-        if (
-            /debugging/i.test(cleaned)
-        ) {
-
-            requirements.push(
-                createAtomicRequirement(
-                    "debugging",
-                    priority,
-                    "debugging"
-                )
-            );
-
-        }
-
-
-        if (
-            /troubleshooting/i.test(cleaned)
-        ) {
-
-            requirements.push(
-                createAtomicRequirement(
-                    "troubleshooting",
-                    priority,
-                    "troubleshooting"
-                )
-            );
-
-        }
-
-
-        if (requirements.length) {
-            return removeAtomicDuplicates(
-                requirements
-            );
-        }
-    }
-
-
-    // ------------------------------------------
-    // Internship or project experience
-    // ------------------------------------------
-
-    if (
-        /internship/i.test(cleaned) ||
-        /technical intern/i.test(cleaned) ||
-        /project experience/i.test(cleaned)
-    ) {
-
-        if (
-            /internship|technical intern/i.test(
-                cleaned
-            )
-        ) {
-
-            requirements.push(
-                createAtomicRequirement(
-                    "technical internship",
-                    priority,
-                    "internship"
-                )
-            );
-
-        }
-
-
-        if (
-            /project/i.test(cleaned)
-        ) {
-
-            requirements.push(
-                createAtomicRequirement(
-                    "project experience",
-                    priority,
-                    "projects"
-                )
-            );
-
-        }
-
-
-        if (requirements.length) {
-            return requirements;
-        }
-    }
-
-
-    // ------------------------------------------
-    // SDLC
-    // ------------------------------------------
-
-    if (
-        /\bsdlc\b/i.test(cleaned) ||
-        /software development lifecycle/i.test(cleaned) ||
-        /software development life cycle/i.test(cleaned)
-    ) {
-
-        return [
-
-            createAtomicRequirement(
-                "software development lifecycle",
-                priority,
-                "sdlc"
-            )
-
-        ];
-    }
-
-
-    // ------------------------------------------
-    // Cloud / AWS
-    // ------------------------------------------
-
-    if (
-        /\bAWS\b/i.test(cleaned) ||
-        /cloud platform/i.test(cleaned) ||
-        /cloud platforms/i.test(cleaned)
-    ) {
-
-        if (
-            /\bAWS\b/i.test(cleaned)
-        ) {
-
-            requirements.push(
-                createAtomicRequirement(
-                    "AWS",
-                    priority,
-                    "cloud"
-                )
-            );
-
-        }
-        else {
-
-            requirements.push(
-                createAtomicRequirement(
-                    "cloud platforms",
-                    priority,
-                    "cloud"
-                )
-            );
-
-        }
-
-        return requirements;
-    }
-
-
-    // ------------------------------------------
-    // Version control
-    // ------------------------------------------
-
-    if (
-        /version control/i.test(cleaned)
-    ) {
-
-        return [
-
-            createAtomicRequirement(
-                "version control",
-                priority,
-                "version-control"
-            )
-
-        ];
-    }
-
-
-    // ------------------------------------------
-    // Debugging
-    // ------------------------------------------
-
-    if (
-        /debugging/i.test(cleaned) ||
-        /troubleshooting/i.test(cleaned)
-    ) {
-
-        if (
-            /debugging/i.test(cleaned)
-        ) {
-
-            requirements.push(
-                createAtomicRequirement(
-                    "debugging",
-                    priority,
-                    "debugging"
-                )
-            );
-
-        }
-
-
-        if (
-            /troubleshooting/i.test(cleaned)
-        ) {
-
-            requirements.push(
-                createAtomicRequirement(
-                    "troubleshooting",
-                    priority,
-                    "troubleshooting"
-                )
-            );
-
-        }
-
-
-        return requirements;
-    }
-
-
-    // ------------------------------------------
-    // General fallback
-    // ------------------------------------------
-
-    return [
-
-        createAtomicRequirement(
-            cleaned,
-            priority,
-            "general"
-        )
-
-    ];
+    return selected;
 }
 
+const degree = /\b(bachelor(?:'s|s)?|b\.?\s?sc|b\.?s|b\.?a|master(?:'s|s)?|m\.?s|ph\.?d)\b/i;
+const duration = /\b(\d+)(?:\+|\s*-\s*\d+)?\s*(?:years?|yrs?)\b/i;
+const manual = /work authori[sz]|sponsorship|authorized to work|clearance|relocat|willing to|eligible to work|travel|background check|visa\b|on[- ]site|reside in|ability to work/i;
+const headings = [
+    ["preferred", /^(?:preferred(?: skills| qualifications| requirements| experience)?|nice to haves?|bonus(?: points)?|desired skills|what sets you apart|a plus)\b/i],
+    ["required", /^(?:(?:minimum|basic|required|essential|key|technical|job|core|your) )?(?:qualifications|skills|requirements|experience required|competencies|must haves?|what you bring|what you'll need|what we're looking for|required)\b/i],
+    ["duties", /^(?:responsibilities|key responsibilities|what you'll do|your responsibilities|duties|the role)\b/i],
+    ["skip", /^(?:about (?:us|the company|the role)|benefits|compensation|salary|perks|what we offer|equal opportunity|how to apply|our benefits|why join us)\b/i]
+];
 
-// ======================================================
-// REMOVE ATOMIC DUPLICATES
-// ======================================================
-
-function removeAtomicDuplicates(
-    requirements
-) {
-
-    const unique = [];
-    const seen = new Set();
-
-    requirements.forEach(
-        function (item) {
-
-            const key =
-                normalizeText(
-                    item.text
-                ) +
-                "|" +
-                item.priority;
-
-
-            if (
-                !seen.has(key)
-            ) {
-
-                seen.add(key);
-
-                unique.push(
-                    item
-                );
-
+function extractJobRequirements(text) {
+    let section = "";
+    const unique = new Map();
+    function add(item) {
+        const key = item.options.map(a => a[0].toLowerCase()).sort().join("|") + "/" + (item.years || "");
+        const previous = unique.get(key);
+        if (!previous || (previous.priority === "preferred" && item.priority === "required")) unique.set(key,item);
+    }
+    const lines = cleanText(text)
+        .replace(/\s+(?=(?:preferred qualifications|required skills|preferred skills|basic qualifications|required|preferred):)/gi,"\n")
+        .replace(/,\s*(?:but |and )?(?=[^,\n]{1,60}\b(?:is preferred|is required|is a plus)\b)/gi,"\n")
+        .replace(/[•▪●]/g,"\n- ").split(/\n|;|(?<!\b[A-Z]\.)(?<=\.)\s+(?=[A-Z])/);
+    for (let raw of lines) {
+        const bullet = /^\s*(?:[-*]|\d+[.)])\s+/.test(raw);
+        let source = raw.trim().replace(/^(?:[-*]|\d+[.)])\s+/,"").trim();
+        for (const [kind, pattern] of headings) {
+            const header = source.split(":")[0].replace(/-/g," ").trim();
+            if (header.match(pattern)?.[0].length === header.length) {
+                section = kind;
+                source = source.slice(source.indexOf(":") < 0 ? source.length : source.indexOf(":")+1).trim();
+                break;
             }
-
         }
-    );
-
-    return unique;
-}
-
-
-// ======================================================
-// EXTRACT JOB REQUIREMENTS
-// ======================================================
-
-function extractJobRequirements(
-    jobText
-) {
-
-    const sections =
-        parseJobSections(
-            jobText
-        );
-
-    const requirements = [];
-
-
-    // Required
-
-    sections.required.forEach(
-        function (item) {
-
-            if (
-                !item.bullet
-            ) {
-                return;
-            }
-
-            if (
-                !isUsefulRequirement(
-                    item.text
-                )
-            ) {
-                return;
-            }
-
-
-            const atomic =
-                getAtomicRequirements(
-                    item.text,
-                    "required"
-                );
-
-
-            atomic.forEach(
-                function (requirement) {
-
-                    requirements.push(
-                        requirement
-                    );
-
-                }
-            );
-
+        if (!source || /^(?:we offer|apply now|we are an equal|salary range)|\b(?:not required|no experience necessary)\b/i.test(source)) continue;
+        const explicit = /\b(?:required|must|preferred|a plus|proficien\w*|experience with|knowledge of|familiarity with)\b/i.test(source);
+        if ((section === "skip" || section === "duties") && !explicit) continue;
+        const priority = /\b(preferred|a plus|nice to have|bonus)\b/i.test(source) ? "preferred" :
+            /\b(required|must)\b/i.test(source) ? "required" : section === "preferred" ? "preferred" : "required";
+        const base = {source,priority};
+        const years = Number(source.match(duration)?.[1]) || 0;
+        const hits = findTerms(source);
+        if (hits.length === 1 && hits[0].aliases[0] === "Software development" && /engineer(?:ing)?$/i.test(source) && !section && !years) continue;
+        if (!section && !explicit && !manual.test(source) && !bullet && !years && !degree.test(source) &&
+            !(hits.length && (hits[0].start === 0 || source.length < 45))) continue;
+        if (/graduat(?:e|ion|ing)\b.*\b20\d{2}\b/i.test(source)) {
+            add({...base,text:source,options:[[source]],kind:"graduation"});
+            continue;
         }
-    );
-
-
-    // Preferred
-
-    sections.preferred.forEach(
-        function (item) {
-
-            if (
-                !item.bullet
-            ) {
-                return;
-            }
-
-            if (
-                !isUsefulRequirement(
-                    item.text
-                )
-            ) {
-                return;
-            }
-
-
-            const atomic =
-                getAtomicRequirements(
-                    item.text,
-                    "preferred"
-                );
-
-
-            atomic.forEach(
-                function (requirement) {
-
-                    requirements.push(
-                        requirement
-                    );
-
-                }
-            );
-
+        if (manual.test(source) || degree.test(source) || (!hits.length && years)) {
+            add({...base,text:source,options:[[source]],kind:manual.test(source) ? "manual" : degree.test(source) ? "degree" : "duration",years});
+            continue;
         }
-    );
-
-
-    return removeAtomicDuplicates(
-        requirements
-    );
-}
-
-// ======================================================
-// WORD MATCHING
-// ======================================================
-
-function getWords(text) {
-    return normalizeText(text)
-        .split(" ")
-        .filter(function (word) {
-            return word.length >= 2;
-        });
-}
-
-function normalizeWord(word) {
-
-    let value =
-        String(word || "")
-            .toLowerCase();
-
-    value =
-        value
-            .replace(/ies$/, "y")
-            .replace(/ing$/, "")
-            .replace(/ed$/, "")
-            .replace(/es$/, "")
-            .replace(/s$/, "");
-
-    return value;
-}
-
-// ======================================================
-// SKILL ALIASES
-// ======================================================
-//
-// These do not create experience.
-// They only account for different ways of
-// describing the same skill.
-
-function getSkillAliases(skill) {
-
-    const value =
-        normalizeText(skill);
-
-
-    const aliases = {
-
-        "data structures": [
-            "data structures",
-            "data structure",
-            "data structures and algorithms",
-            "data structure implementation",
-            "data structure implementation"
-        ],
-
-        "algorithm development": [
-            "algorithm development",
-            "algorithms",
-            "algorithm",
-            "data structures and algorithms"
-        ],
-
-        "object oriented programming": [
-            "object oriented programming",
-            "object-oriented programming",
-            "object oriented design",
-            "object-oriented design",
-            "object oriented design principles",
-            "oop"
-        ],
-
-        "technical internship": [
-            "technical internship",
-            "software engineering internship",
-            "software engineer internship",
-            "software development internship",
-            "engineering internship",
-            "technology internship",
-            "technical intern",
-            "software engineer intern",
-            "software engineering intern",
-            "software development intern",
-            "engineering intern",
-            "internship",
-            "intern"
-        ],
-
-        "project experience": [
-            "project experience",
-            "projects",
-            "project",
-            "technical project",
-            "technical projects",
-            "software project",
-            "software projects"
-        ],
-
-        "sql": [
-            "sql",
-            "mysql",
-            "postgresql",
-            "postgres",
-            "oracle",
-            "sql database",
-            "relational database"
-        ],
-
-        "nosql": [
-            "nosql",
-            "mongo",
-            "mongodb",
-            "dynamodb",
-            "non relational database",
-            "non-relational database"
-        ],
-
-        "aws": [
-            "aws",
-            "amazon web services",
-            "amazon aws"
-        ],
-
-        "cloud platforms": [
-            "cloud platform",
-            "cloud platforms",
-            "cloud computing",
-            "aws",
-            "amazon web services",
-            "azure",
-            "google cloud",
-            "gcp"
-        ],
-
-        "version control": [
-            "version control",
-            "git",
-            "github",
-            "gitlab"
-        ],
-
-        "debugging": [
-            "debugging",
-            "debug",
-            "debugged",
-            "troubleshooting"
-        ],
-
-        "troubleshooting": [
-            "troubleshooting",
-            "troubleshoot",
-            "debugging",
-            "technical troubleshooting"
-        ],
-
-        "software development lifecycle": [
-            "software development lifecycle",
-            "software development life cycle",
-            "sdlc"
-        ],
-
-        "problem solving": [
-            "problem solving",
-            "problem-solving",
-            "troubleshooting",
-            "debugging"
-        ],
-
-        "analytical skills": [
-            "analytical skills",
-            "analytical",
-            "analysis",
-            "problem solving",
-            "problem-solving"
-        ],
-
-        "communication skills": [
-            "communication skills",
-            "written communication",
-            "verbal communication",
-            "technical communication",
-            "communication"
-        ]
-
-    };
-
-
-    return aliases[value] || [skill];
-}
-
-// ======================================================
-// EXACT MATCH
-// ======================================================
-
-function exactPhraseMatch(
-    phrase,
-    text
-) {
-
-    const a =
-        normalizeText(phrase);
-
-    const b =
-        normalizeText(text);
-
-    if (!a) {
-        return false;
-    }
-
-    return b.includes(a);
-}
-
-// ======================================================
-// WORD SIMILARITY
-// ======================================================
-
-function calculateWordSimilarity(
-    requirementText,
-    resumeText
-) {
-
-    const requirementWords =
-        getWords(
-            requirementText
-        ).map(
-            normalizeWord
-        );
-
-
-    const resumeWords =
-        new Set(
-            getWords(
-                resumeText
-            ).map(
-                normalizeWord
-            )
-        );
-
-
-    if (
-        requirementWords.length === 0
-    ) {
-
-        return 0;
-    }
-
-
-    let matches = 0;
-
-
-    requirementWords.forEach(
-        function (word) {
-
-            if (
-                resumeWords.has(
-                    word
-                )
-            ) {
-
-                matches++;
-
+        if (!years && /,| and | or /i.test(source) && !/such as|including|e\.g\.|one of/i.test(source)) {
+            const parts = source.split(/\s*(?:,\s*(?:and |or )?|\band\b|\bor\b)\s*/i);
+            const names = parts.map(part=>part.replace(/^(?:experience with|knowledge of|proficiency in|familiarity with) /i,"").replace(/\.$/,""));
+            // Preserve unfamiliar tools in compact lists alongside known skills.
+            if (names.every(name=>/^[\w.+#-]+(?: [\w.+#-]+)?$/.test(name)) &&
+                names.some(name=>!findTerms(name).length)) {
+                const choices = names.map(name=>findTerms(name)[0]?.aliases || [name]);
+                if (/\bor\b/i.test(source) && !/\band\b/i.test(source))
+                    add({...base,text:names.join(" or "),options:choices,kind:"skill"});
+                else if (!/\bor\b/i.test(source))
+                    choices.forEach(a=>add({...base,text:a[0],options:[a],kind:"skill"}));
+                else add({...base,text:source,options:[[source]],kind:"manual"});
+                continue;
             }
-
         }
-    );
-
-
-    return (
-        matches /
-        requirementWords.length
-    );
+        if (!hits.length) {
+            const label = source.replace(/^(?:(?:strong|excellent|demonstrated|proven) )?(?:experience (?:with|in)|knowledge of|proficiency in|familiarity with|ability to)\s+/i,"")
+                .replace(/\s+(?:is )?(?:required|preferred)\.?$/i,"").replace(/\.$/,"");
+            if (label) add({...base,text:label,options:[[label]],kind:"literal"});
+            continue;
+        }
+        // Group comma lists ending in "or", without swallowing separate AND clauses.
+        let group = [];
+        for (let i=0; i<hits.length; i++) {
+            const hit = hits[i];
+            if (!group.includes(hit.aliases)) group.push(hit.aliases);
+            const gap = source.slice(hit.end,hits[i+1]?.start).trim();
+            if (i+1 < hits.length && ((/^,?\s*and$/i.test(gap) && /(?:at least |any )?one of\b/i.test(source)) || /^,?\s*(or|\/)$/i.test(gap) ||
+                (gap === "," && (/one of|at least one|such as|e\.g\./i.test(source) ||
+                /^[^;]*?\bor\b/i.test(source.slice(hit.end).split(/\band\b/i)[0]))))) continue;
+            const label = group.map(a=>a[0]).join(" or ");
+            add({...base,kind:"skill",options:group,years,text:(years ? years+"+ years · " : "")+label});
+            group = [];
+        }
+    }
+    return [...unique.values()].sort((a,b)=>Number(b.priority==="required")-Number(a.priority==="required"));
 }
 
-// ======================================================
-// SEARCH RESUME
-// ======================================================
-
-function searchResume(
-    phrase,
-    resume
-) {
-
-    const results = [];
-
-
-    const sources = [
-
-        {
-            name: "Skills",
-            lines: resume.skills
-        },
-
-        {
-            name: "Experience",
-            lines: resume.experience
-        },
-
-        {
-            name: "Projects",
-            lines: resume.projects
-        },
-
-        {
-            name: "Coursework",
-            lines: resume.coursework
-        },
-
-        {
-            name: "Certifications",
-            lines: resume.certifications
-        },
-
-        {
-            name: "Education",
-            lines: resume.education.rawLines
-        },
-
-        {
-            name: "Summary",
-            lines: resume.summary
-        },
-
-        {
-            name: "Resume",
-            lines: resume.lines
+function resumeRows(resume) {
+    let section = "Resume";
+    const rows = [];
+    for (const text of getResumeLines(resume.text)) {
+        const heading = identifyResumeSection(text.split(":")[0]);
+        if (heading) {
+            section = heading;
+            if (heading === "projects" && !text.includes(":")) rows.push({section,text});
+            if (!text.includes(":")) continue;
         }
-
-    ];
-
-
-    const aliases =
-        getSkillAliases(
-            phrase
-        );
-
-
-    sources.forEach(
-        function (source) {
-
-            source.lines.forEach(
-                function (line) {
-
-                    const cleaned =
-                        removeBullet(
-                            line
-                        );
-
-
-                    if (!cleaned) {
-                        return;
-                    }
-
-
-                    let exact = false;
-
-                    let similarity = 0;
-
-
-                    aliases.forEach(
-                        function (alias) {
-
-                            if (
-                                exactPhraseMatch(
-                                    alias,
-                                    cleaned
-                                )
-                            ) {
-
-                                exact = true;
-
-                            }
-
-
-                            const currentSimilarity =
-                                calculateWordSimilarity(
-                                    alias,
-                                    cleaned
-                                );
-
-
-                            if (
-                                currentSimilarity >
-                                similarity
-                            ) {
-
-                                similarity =
-                                    currentSimilarity;
-
-                            }
-
-                        }
-                    );
-
-
-                    if (
-                        exact ||
-                        similarity >= 0.50
-                    ) {
-
-                        results.push({
-
-                            text:
-                                cleaned,
-
-                            section:
-                                source.name,
-
-                            similarity:
-                                similarity,
-
-                            exact:
-                                exact
-
-                        });
-
-                    }
-
-                }
-            );
-
-        }
-    );
-
-
-    const unique = [];
-    const seen = new Set();
-
-
-    results
-        .sort(function (a, b) {
-
-            if (
-                a.exact &&
-                !b.exact
-            ) {
-                return -1;
-            }
-
-            if (
-                !a.exact &&
-                b.exact
-            ) {
-                return 1;
-            }
-
-            return (
-                b.similarity -
-                a.similarity
-            );
-
-        })
-        .forEach(function (item) {
-
-            const key =
-                normalizeText(
-                    item.text
-                );
-
-
-            if (
-                !seen.has(key)
-            ) {
-
-                seen.add(key);
-
-                unique.push(
-                    item
-                );
-
-            }
-
-        });
-
-
-    return unique.slice(
-        0,
-        8
-    );
+        if (/https?:\/\/|@/.test(text) && section === "Resume") continue;
+        rows.push({section,text});
+    }
+    return rows;
 }
 
-// ======================================================
-// CHECK SECTION FOR EXPERIENCE
-// ======================================================
-
-function hasExperienceEvidence(
-    resume,
-    type
-) {
-
-    if (
-        type === "internship"
-    ) {
-
-        const internshipText =
-            resume.sections.experience
-                .join(" ");
-
-
-        const internshipPatterns = [
-
-            /\bintern\b/i,
-
-            /\binternship\b/i,
-
-            /\bsoftware engineer intern\b/i,
-
-            /\bsoftware engineering intern\b/i,
-
-            /\bsoftware development intern\b/i,
-
-            /\bengineering intern\b/i,
-
-            /\btechnical intern\b/i
-
-        ];
-
-
-        return internshipPatterns.some(
-            function (pattern) {
-
-                return pattern.test(
-                    internshipText
-                );
-
-            }
-        );
+function compareRequirement(req, rows) {
+    const result = (status, explanation, evidence=[]) => ({status,explanation,evidence});
+    if (req.kind === "manual") return result("unable","Confirm this condition directly with the employer.");
+    if (req.kind === "graduation") {
+        const dates = rows.filter(r=>(r.section==="education" || degree.test(r.text) || /graduat/i.test(r.text)) && /\b20\d{2}\b/.test(r.text));
+        return result("unable","Compare the graduation date with the employer's eligibility window.",dates.slice(0,3));
     }
-
-
-    if (
-        type === "projects"
-    ) {
-
-        return (
-            resume.projects.length >
-            0
-        );
-
+    if (req.kind === "degree") {
+        const education = rows.filter(r=>degree.test(r.text) || r.section === "education");
+        const wanted = req.source.match(degree)[0][0].toLowerCase();
+        const field = req.source.slice(req.source.search(degree)).match(/\bin\s+([^,.;]+?)(?=\s+(?:or|required|preferred)\b|,|\.|$)/i)?.[1];
+        const computing = /computer science|software engineering|computer engineering|information technology/i;
+        const valid = education.find(r=>r.text.match(degree)?.[0][0].toLowerCase()===wanted &&
+            (!field || phrase(field).test(r.text) || (/related/i.test(req.source) && computing.test(req.source) && computing.test(r.text))));
+        if (valid && !/expected|pursuing|in progress|anticipated/i.test(valid.text) && !education.some(r=>/expected|pursuing|in progress|anticipated/i.test(r.text)) && !req.years)
+            return result("direct","The degree and requested field appear together.",[valid]);
+        return result(education.length ? "related":"unable","Check degree level, field, completion date and any equivalent experience.",education.slice(0,3));
     }
-
-
-    return false;
+    if (req.kind === "duration") return result("unable","Check dated experience in this specific area manually.");
+    const matches = aliases => rows.filter(row=>aliases.some(alias=>{
+        const hit = phrase(alias).exec(row.text);
+        return hit && !/\b(?:no|without|never|not|lack of)\s+(?:\w+\s+){0,3}$/i.test(row.text.slice(0,hit.index));
+    }));
+    const evidence = matches(req.options.flat());
+    const related = matches(req.options.flatMap(a=>relatedTerms[a[0]] || []));
+    if (!evidence.length && related.length) return result("related","Relevant wording found. Describe the specific skill if you used it.",related.slice(0,2));
+    if (!evidence.length) return req.kind==="literal" && req.text.split(/\s+/).length>4 ?
+        result("unable","Review this wording manually. An exact phrase was not found.") :
+        result("missing","No explicit mention found. Check for a different name or spelling.");
+    if (req.years) {
+        const verified = evidence.find(r=>req.options.flat().some(alias=>{
+            const offset = phrase(alias).exec(r.text)?.index;
+            const before = r.text.slice(0,offset);
+            const m = before.match(duration);
+            return offset !== undefined && m && Number(m[1])>=req.years &&
+                /^\s*(?:of )?(?:professional )?(?:experience )?(?:(?:with|in|using) )?$/i.test(before.slice(m.index+m[0].length));
+        }));
+        if (!verified) return result("related","The skill appears, but the requested duration is unclear or shorter.",evidence.slice(0,2));
+        return result("direct","The stated duration meets the requested minimum.",[verified]);
+    }
+    const applied = evidence.find(r=>["experience","projects"].includes(r.section) && !identifyResumeSection(r.text));
+    if (req.options.length===1 && req.options[0][0]==="Project experience" && evidence.every(r=>identifyResumeSection(r.text)))
+        return result("related","Check that a project describes your contribution and its results.",evidence.slice(0,1));
+    if (!applied && /hands.on|professional experience|production experience/i.test(req.source))
+        return result("related","Add a dated example of hands-on work if applicable.",evidence.slice(0,2));
+    return result("direct","Found explicit wording in "+(applied || evidence[0]).section+".",applied ? [applied] : evidence.slice(0,2));
 }
 
-// ======================================================
-// SPECIAL EXPERIENCE COMPARISON
-// ======================================================
-
-function compareSpecialRequirement(
-    requirement,
-    resume
-) {
-
-    if (
-        requirement.category ===
-        "internship"
-    ) {
-
-        if (
-            hasExperienceEvidence(
-                resume,
-                "internship"
-            )
-        ) {
-
-            const evidence =
-                searchResume(
-                    "internship",
-                    resume
-                );
-
-
-            return {
-
-                status:
-                    "direct",
-
-                evidence:
-                    evidence,
-
-                explanation:
-                    "The resume contains internship experience."
-
-            };
-
-        }
-
-
-        return null;
-    }
-
-
-    if (
-        requirement.category ===
-        "projects"
-    ) {
-
-        if (
-            hasExperienceEvidence(
-                resume,
-                "projects"
-            )
-        ) {
-
-            const evidence =
-                resume.projects
-                    .slice(0, 8)
-                    .map(function (line) {
-
-                        return {
-
-                            text:
-                                line,
-
-                            section:
-                                "Projects",
-
-                            exact:
-                                true,
-
-                            similarity:
-                                1
-
-                        };
-
-                    });
-
-
-            return {
-
-                status:
-                    "direct",
-
-                evidence:
-                    evidence,
-
-                explanation:
-                    "The resume contains a projects section with project experience."
-
-            };
-
-        }
-
-
-        return null;
-    }
-
-
-    return null;
+function analyzeJob(jobText,resume) {
+    const rows = resumeRows(resume);
+    return extractJobRequirements(jobText).map(requirement=>({requirement,match:compareRequirement(requirement,rows)}));
 }
 
-// ======================================================
-// UNABLE TO VERIFY
-// ======================================================
-
-function cannotVerify(requirement) {
-
-    const value =
-        normalizeText(
-            requirement
-        );
-
-
-    const patterns = [
-
-        /\bmust be \d+ years? of age/,
-
-        /\b\d+ years? of age/,
-
-        /\bage requirement/,
-
-        /\bauthorized to work/,
-
-        /\bwork authorization/,
-
-        /\bvisa sponsorship/,
-
-        /\bsponsorship required/,
-
-        /\bsecurity clearance/,
-
-        /\bbackground check/,
-
-        /\brelocation required/,
-
-        /\btime zone/,
-
-        /\btimezone/,
-
-        /\btravel required/
-
-    ];
-
-
-    return patterns.some(
-        function (pattern) {
-
-            return pattern.test(
-                value
-            );
-
-        }
-    );
+function calculateScore(analysis) {
+    let possible = 0, earned = 0;
+    for (const {requirement,match} of analysis) {
+        if (match.status === "unable") continue;
+        const weight = requirement.priority === "required" ? 3 : 1;
+        possible += weight;
+        earned += weight * (match.status === "direct" ? 1 : match.status === "related" ? 0.5 : 0);
+    }
+    return possible ? Math.round(100*earned/possible) : null;
 }
 
-// ======================================================
-// EDUCATION COMPARISON
-// ======================================================
-
-function compareEducationRequirement(
-    requirement,
-    resume
-) {
-
-    const requirementText =
-        normalizeText(
-            requirement.text
-        );
-
-
-    const education =
-        resume.education;
-
-
-    const educationText = [
-
-        education.degree,
-
-        education.major,
-
-        education.school,
-
-        education.graduationDate,
-
-        education.text
-
-    ]
-        .filter(function (item) {
-            return item;
-        })
-        .join(" ");
-
-
-    if (!educationText) {
-
-        return {
-
-            status:
-                "missing",
-
-            evidence:
-                [],
-
-            explanation:
-                "No education information was found in the resume."
-
-        };
-
-    }
-
-
-    const evidence =
-        education.rawLines.map(
-            function (line) {
-
-                return {
-
-                    text:
-                        line,
-
-                    section:
-                        "Education",
-
-                    exact:
-                        true,
-
-                    similarity:
-                        1
-
-                };
-
-            }
-        );
-
-
-    if (
-        /\bbachelor/.test(
-            requirementText
-        ) &&
-        /\bbachelor/.test(
-            normalizeText(
-                education.degree
-            )
-        )
-    ) {
-
-        return {
-
-            status:
-                "direct",
-
-            evidence:
-                evidence,
-
-            explanation:
-                "The resume lists a bachelor's degree."
-
-        };
-
-    }
-
-
-    if (
-        /\bmaster/.test(
-            requirementText
-        ) &&
-        /\bmaster/.test(
-            normalizeText(
-                education.degree
-            )
-        )
-    ) {
-
-        return {
-
-            status:
-                "direct",
-
-            evidence:
-                evidence,
-
-            explanation:
-                "The resume lists a master's degree."
-
-        };
-
-    }
-
-
-    if (
-        /\bassociate/.test(
-            requirementText
-        ) &&
-        /\bassociate/.test(
-            normalizeText(
-                education.degree
-            )
-        )
-    ) {
-
-        return {
-
-            status:
-                "direct",
-
-            evidence:
-                evidence,
-
-            explanation:
-                "The resume lists an associate degree."
-
-        };
-
-    }
-
-
-    const major =
-        normalizeText(
-            education.major
-        );
-
-
-    const stemFields = [
-
-        "software engineering",
-
-        "computer science",
-
-        "computer engineering",
-
-        "information technology",
-
-        "information systems",
-
-        "data science",
-
-        "cybersecurity",
-
-        "computer information systems",
-
-        "mathematics",
-
-        "statistics",
-
-        "engineering"
-
-    ];
-
-
-    if (
-        /\bstem\b/.test(
-            requirementText
-        )
-    ) {
-
-        const hasStemMajor =
-            stemFields.some(
-                function (field) {
-
-                    return major.includes(
-                        field
-                    );
-
-                }
-            );
-
-
-        if (
-            hasStemMajor
-        ) {
-
-            return {
-
-                status:
-                    "direct",
-
-                evidence:
-                    evidence,
-
-                explanation:
-                    "The resume lists a technical or STEM-related degree."
-
-            };
-
-        }
-
-    }
-
-
-    if (
-        education.major
-    ) {
-
-        const majorWords =
-            calculateWordSimilarity(
-                requirement.text,
-                education.major
-            );
-
-
-        if (
-            majorWords >= 0.40
-        ) {
-
-            return {
-
-                status:
-                    "direct",
-
-                evidence:
-                    evidence,
-
-                explanation:
-                    "The resume lists education related to the requested degree or major."
-
-            };
-
-        }
-
-    }
-
-
-    return null;
+function showScoreMessage(analysis) {
+    const count = status => analysis.filter(a=>a.match.status===status).length;
+    matchMessage.textContent = analysis.length ?
+        count("direct")+" direct · "+count("related")+" partial · "+count("missing")+" missing · "+count("unable")+" to verify. Required items count 3×, preferred 1×. Partial matches earn half credit. Unverified items are excluded. This measures wording coverage, not hiring odds." :
+        "No qualifications detected. Paste the requirements under a Required or Preferred heading.";
 }
-
-// ======================================================
-// COURSEWORK SEARCH
-// ======================================================
-
-function searchCoursework(
-    requirement,
-    resume
-) {
-
-    const evidence = [];
-
-    resume.coursework.forEach(
-        function (course) {
-
-            const aliases =
-                getSkillAliases(
-                    requirement
-                );
-
-
-            aliases.forEach(
-                function (alias) {
-
-                    if (
-                        exactPhraseMatch(
-                            alias,
-                            course
-                        )
-                    ) {
-
-                        evidence.push({
-
-                            text:
-                                course,
-
-                            section:
-                                "Coursework",
-
-                            exact:
-                                true,
-
-                            similarity:
-                                1
-
-                        });
-
-                    }
-
-                }
-            );
-
-        }
-    );
-
-
-    return removeEvidenceDuplicates(
-        evidence
-    );
-}
-
-// ======================================================
-// REMOVE EVIDENCE DUPLICATES
-// ======================================================
-
-function removeEvidenceDuplicates(
-    evidence
-) {
-
-    const unique = [];
-    const seen = new Set();
-
-
-    evidence.forEach(
-        function (item) {
-
-            const key =
-                normalizeText(
-                    item.text
-                );
-
-
-            if (
-                !seen.has(key)
-            ) {
-
-                seen.add(key);
-
-                unique.push(
-                    item
-                );
-
-            }
-
-        }
-    );
-
-
-    return unique;
-}
-
-// ======================================================
-// COMPARE REQUIREMENT
-// ======================================================
-
-function compareRequirement(
-    requirement,
-    resume
-) {
-
-    // Requirements the resume cannot prove
-
-    if (
-        cannotVerify(
-            requirement.text
-        )
-    ) {
-
-        return {
-
-            status:
-                "unable",
-
-            evidence:
-                [],
-
-            explanation:
-                "This requirement cannot be reliably confirmed from resume text alone."
-
-        };
-
-    }
-
-
-    // Education
-
-    if (
-
-        /\bdegree\b/i.test(
-            requirement.text
-        ) ||
-
-        /\bbachelor/i.test(
-            requirement.text
-        ) ||
-
-        /\bmaster/i.test(
-            requirement.text
-        ) ||
-
-        /\bassociate/i.test(
-            requirement.text
-        ) ||
-
-        /\bstem\b/i.test(
-            requirement.text
-        ) ||
-
-        /\bmajor\b/i.test(
-            requirement.text
-        )
-
-    ) {
-
-        const educationResult =
-            compareEducationRequirement(
-                requirement,
-                resume
-            );
-
-
-        if (
-            educationResult
-        ) {
-
-            return educationResult;
-
-        }
-
-    }
-
-
-    // Internship / project requirements
-
-    const specialResult =
-        compareSpecialRequirement(
-            requirement,
-            resume
-        );
-
-
-    if (
-        specialResult
-    ) {
-
-        return specialResult;
-
-    }
-
-
-    // Search resume
-
-    let evidence =
-        searchResume(
-            requirement.text,
-            resume
-        );
-
-
-    // Search coursework too
-
-    const courseworkEvidence =
-        searchCoursework(
-            requirement.text,
-            resume
-        );
-
-
-    evidence =
-        removeEvidenceDuplicates(
-            evidence.concat(
-                courseworkEvidence
-            )
-        );
-
-
-    if (
-        !evidence.length
-    ) {
-
-        return {
-
-            status:
-                "missing",
-
-            evidence:
-                [],
-
-            explanation:
-                "No supporting evidence was found in the resume."
-
-        };
-
-    }
-
-
-    const strongest =
-        evidence[0];
-
-
-    if (
-        strongest.exact
-    ) {
-
-        return {
-
-            status:
-                "direct",
-
-            evidence:
-                evidence,
-
-            explanation:
-                "The resume contains direct evidence supporting this requirement."
-
-        };
-
-    }
-
-
-    if (
-        strongest.similarity >= 0.70
-    ) {
-
-        return {
-
-            status:
-                "strong_related",
-
-            evidence:
-                evidence,
-
-            explanation:
-                "The resume contains strong related evidence, although the wording is different."
-
-        };
-
-    }
-
-
-    if (
-        strongest.similarity >= 0.50
-    ) {
-
-        return {
-
-            status:
-                "related",
-
-            evidence:
-                evidence,
-
-            explanation:
-                "The resume contains related evidence, but the requirement is not stated in exactly the same way."
-
-        };
-
-    }
-
-
-    return {
-
-        status:
-            "missing",
-
-        evidence:
-            [],
-
-        explanation:
-            "The resume does not contain enough evidence to establish this requirement."
-
-    };
-}
-
-// ======================================================
-// RUN ANALYSIS
-// ======================================================
-
-function analyzeJob(
-    jobText,
-    resume
-) {
-
-    const requirements =
-        extractJobRequirements(
-            jobText
-        );
-
-
-    return requirements.map(
-        function (requirement) {
-
-            return {
-
-                requirement:
-                    requirement,
-
-                match:
-                    compareRequirement(
-                        requirement,
-                        resume
-                    )
-
-            };
-
-        }
-    );
-}
-
-// ======================================================
-// SCORE
-// ======================================================
-
-function calculateScore(
-    analysis
-) {
-
-    let total = 0;
-    let earned = 0;
-
-
-    analysis.forEach(
-        function (item) {
-
-            const status =
-                item.match.status;
-
-
-            if (
-                status === "unable"
-            ) {
-
-                return;
-
-            }
-
-
-            let weight = 1;
-
-
-            if (
-                item.requirement.priority ===
-                "required"
-            ) {
-
-                weight = 5;
-
-            }
-            else if (
-                item.requirement.priority ===
-                "preferred"
-            ) {
-
-                weight = 2;
-
-            }
-
-
-            total += weight;
-
-
-            if (
-                status === "direct"
-            ) {
-
-                earned += weight;
-
-            }
-            else if (
-                status === "strong_related"
-            ) {
-
-                earned +=
-                    weight * 0.80;
-
-            }
-            else if (
-                status === "related"
-            ) {
-
-                earned +=
-                    weight * 0.55;
-
-            }
-
-        }
-    );
-
-
-    if (
-        total === 0
-    ) {
-
-        return null;
-
-    }
-
-
-    return Math.round(
-        (
-            earned /
-            total
-        ) * 100
-    );
-}
-
-// ======================================================
-// SCORE MESSAGE
-// ======================================================
-
-function showScoreMessage(score) {
-
-    if (!matchMessage) {
-        return;
-    }
-
-
-    if (
-        score === null
-    ) {
-
-        matchMessage.innerHTML = `
-            <strong>
-                Not enough information.
-            </strong>
-
-            <p>
-                CareerMatch could not identify
-                enough qualifications from this
-                job posting to calculate a score.
-            </p>
-        `;
-
-        return;
-    }
-
-
-    if (
-        score >= 85
-    ) {
-
-        matchMessage.innerHTML = `
-            <strong>
-                Strong match.
-            </strong>
-
-            <p>
-                Your resume demonstrates most
-                of the important requirements
-                identified from this posting.
-            </p>
-        `;
-
-    }
-    else if (
-        score >= 70
-    ) {
-
-        matchMessage.innerHTML = `
-            <strong>
-                Good match.
-            </strong>
-
-            <p>
-                Your resume demonstrates many
-                of the requirements, with some
-                areas that could be clearer.
-            </p>
-        `;
-
-    }
-    else if (
-        score >= 50
-    ) {
-
-        matchMessage.innerHTML = `
-            <strong>
-                Moderate match.
-            </strong>
-
-            <p>
-                Your resume contains relevant
-                experience, but several areas
-                could use stronger evidence.
-            </p>
-        `;
-
-    }
-    else {
-
-        matchMessage.innerHTML = `
-            <strong>
-                Significant gaps.
-            </strong>
-
-            <p>
-                Your resume does not currently
-                demonstrate several important
-                requirements from this posting.
-            </p>
-        `;
-    }
-}
-
-// ======================================================
-// REQUIREMENT NAME
-// ======================================================
 
 function requirementName(requirement) {
     return requirement.text;
@@ -3037,7 +952,7 @@ function showQuickView(analysis) {
     showList(
         missingSkills,
         missing,
-        "No major skill gaps found."
+        "No items marked missing. Check partial and unverified items below."
     );
 }
 
@@ -3284,7 +1199,7 @@ function showDetails(
             </p>
 
             <h2>
-                Why things matched.
+                Evidence by requirement
             </h2>
 
             <p>
@@ -3584,7 +1499,7 @@ function showDetails(
                             </strong>
 
                             "${escapeHTML(
-                        item.requirement.text
+                        item.requirement.source
                     )}"
 
                         </p>
@@ -3883,7 +1798,7 @@ function showResumeCheck(
                 <div>
 
                     <span>
-                        Screening score
+                        Resume structure check
                     </span>
 
                     <strong>
@@ -3979,163 +1894,89 @@ function showResumeCheck(
 // RECOMMENDATIONS
 // ======================================================
 
-function showRecommendations(
-    analysis,
-    screening
-) {
-
-    if (!recommendations) {
-        return;
-    }
-
-
-    recommendations.innerHTML =
-        "";
-
-
+function showRecommendations(analysis) {
+    recommendations.replaceChildren();
     const suggestions = [];
-
-
-    const missingRequired =
-        analysis.filter(
-            function (item) {
-
-                return (
-
-                    item.requirement.priority ===
-                    "required" &&
-
-                    item.match.status ===
-                    "missing"
-
-                );
-
-            }
-        );
-
-
-    if (
-        missingRequired.length
-    ) {
-
-        const names =
-            missingRequired
-                .slice(0, 5)
-                .map(
-                    function (item) {
-
-                        return requirementName(
-                            item.requirement
-                        );
-
-                    }
-                );
-
-
-        suggestions.push(
-            "Review these important requirements: " +
-            names.join("; ") +
-            ". Only add them if you genuinely have the experience."
-        );
-
-    }
-
-
-    const related =
-        analysis.filter(
-            function (item) {
-
-                return (
-
-                    item.match.status ===
-                    "related" ||
-
-                    item.match.status ===
-                    "strong_related"
-
-                );
-
-            }
-        );
-
-
-    if (
-        related.length
-    ) {
-
-        suggestions.push(
-            "Make your related experience more explicit by explaining what you did, what tools you used, and what result you achieved."
-        );
-
-    }
-
-
-    if (
-        !screening.numbers
-    ) {
-
-        suggestions.push(
-            "Add measurable results where possible, such as users supported, projects completed, time saved, or other concrete results."
-        );
-
-    }
-
-
-    if (
-        !screening.projects
-    ) {
-
-        suggestions.push(
-            "Consider adding projects that demonstrate technical experience related to the job."
-        );
-
-    }
-
-
-    if (
-        !screening.links
-    ) {
-
-        suggestions.push(
-            "Consider including a relevant GitHub or LinkedIn link."
-        );
-
-    }
-
-
-    if (
-        !suggestions.length
-    ) {
-
-        suggestions.push(
-            "Your resume provides evidence for the main requirements identified from this posting."
-        );
-
-    }
-
-
-    suggestions.forEach(
-        function (text) {
-
-            const li =
-                document.createElement(
-                    "li"
-                );
-
-
-            li.textContent =
-                text;
-
-
-            recommendations.appendChild(
-                li
-            );
-
+    const rank = item => (item.match.status === "direct" ? 4 : 0) + (item.requirement.priority === "preferred" ? 2 : 0) + (item.match.status === "missing" ? 0 : 1);
+    for (const {requirement,match} of [...analysis].sort((a,b)=>rank(a)-rank(b))) {
+        const label = requirement.text;
+        if (match.status === "missing") {
+            suggestions.push(label + " — If you have this experience, add a bullet describing what you did, how you used it and the outcome.");
+        } else if (match.status === "related" || match.status === "unable") {
+            suggestions.push(label + " — " + match.explanation);
+        } else if (match.evidence[0]?.section === "skills") {
+            suggestions.push(label + " — Support the skills list with an example from work or a project.");
         }
-    );
+    }
+    if (!suggestions.length) suggestions.push(analysis.length ? "Lead with your strongest relevant accomplishment and quantify the outcome where possible." : "Include the qualifications section of the posting.");
+    for (const text of suggestions.slice(0,6)) {
+        const li = document.createElement("li");
+        li.textContent = text;
+        recommendations.appendChild(li);
+    }
 }
 
-// ======================================================
+function reviewRequirements(analysis) {
+    const details = document.createElement("details");
+    details.style.cssText = "margin: 1rem 0; padding: 1rem; border: 1px solid currentColor; border-radius: 12px";
+    const summary = document.createElement("summary");
+    summary.textContent = "Review requirements and adjust priorities (" + analysis.length + ")";
+    summary.style.cursor = "pointer";
+    details.appendChild(summary);
+
+    function refresh() {
+        currentAnalysis = analysis.filter(a=>a.requirement.priority !== "ignore");
+        const score = calculateScore(currentAnalysis);
+        matchScore.textContent = score === null ? "—" : score + "%";
+        if (!currentAnalysis.length && analysis.length) {
+            matchMessage.textContent = "All items excluded. Restore a requirement below to calculate coverage.";
+        } else {
+            showScoreMessage(currentAnalysis);
+        }
+        showQuickView(currentAnalysis);
+        showRequirementLists(currentAnalysis);
+        showDetails(currentAnalysis);
+        showRecommendations(currentAnalysis);
+    }
+
+    for (const {requirement} of analysis) {
+        const row = document.createElement("label");
+        row.style.cssText = "display:flex; align-items:center; flex-wrap:wrap; gap:12px; margin:12px 0";
+        const name = document.createElement("span");
+        name.style.cssText = "flex:1 1 220px; overflow-wrap:anywhere";
+        name.textContent = requirement.text;
+        const select = document.createElement("select");
+        select.style.cssText = "padding:8px; border-radius:6px; font:inherit";
+        for (const value of ["required","preferred","ignore"]) {
+            const option = document.createElement("option");
+            option.value = value;
+            option.textContent = value[0].toUpperCase()+value.slice(1);
+            select.appendChild(option);
+        }
+        select.value = requirement.priority;
+        select.addEventListener("change",()=>{
+            requirement.priority = select.value;
+            refresh();
+        });
+        row.appendChild(name);
+        row.appendChild(select);
+        details.appendChild(row);
+    }
+    document.getElementById("priority-review")?.remove();
+    details.id = "priority-review";
+    if (analysis.length) matchScore.closest(".score-card").after(details);
+    refresh();
+    showResumeCheck(checkResume());
+}
+
+function clearAnalysis() {
+    currentAnalysis = [];
+    results.classList.add("hidden");
+    document.getElementById("priority-review")?.remove();
+    document.getElementById("v3-breakdown").replaceChildren();
+}
+jobDescription.addEventListener("input", clearAnalysis);
+
 // ANALYZE BUTTON
 // ======================================================
 
@@ -4162,7 +2003,7 @@ if (analyzeButton) {
 
 
             if (
-                jobText.length < 100
+                !jobText
             ) {
 
                 alert(
@@ -4194,56 +2035,7 @@ if (analyzeButton) {
                     analysis;
 
 
-                const score =
-                    calculateScore(
-                        analysis
-                    );
-
-
-                if (matchScore) {
-
-                    matchScore.textContent =
-                        score === null
-                            ? "—"
-                            : score + "%";
-
-                }
-
-
-                showScoreMessage(
-                    score
-                );
-
-
-                showQuickView(
-                    analysis
-                );
-
-
-                showRequirementLists(
-                    analysis
-                );
-
-
-                showDetails(
-                    analysis
-                );
-
-
-                const screening =
-                    checkResume();
-
-
-                showResumeCheck(
-                    screening
-                );
-
-
-                showRecommendations(
-                    analysis,
-                    screening
-                );
-
+                reviewRequirements(analysis);
 
                 if (results) {
 
@@ -4263,64 +2055,6 @@ if (analyzeButton) {
                     });
 
                 }
-
-
-                console.log(
-                    "=============================="
-                );
-
-
-                console.log(
-                    "EXTRACTED JOB REQUIREMENTS"
-                );
-
-
-                console.log(
-                    extractJobRequirements(
-                        jobText
-                    )
-                );
-
-
-                console.log(
-                    "=============================="
-                );
-
-
-                console.log(
-                    "PARSED RESUME"
-                );
-
-
-                console.log(
-                    resumeData
-                );
-
-
-                console.log(
-                    "=============================="
-                );
-
-
-                console.log(
-                    "ANALYSIS"
-                );
-
-
-                console.log(
-                    analysis
-                );
-
-
-                console.log(
-                    "=============================="
-                );
-
-
-                console.log(
-                    "MATCH SCORE:",
-                    score
-                );
 
             }
             catch (error) {
